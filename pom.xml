@@ -17,6 +17,7 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>platform/common-web</module>
         <module>services/patient-service</module>
     </modules>
 
@@ -33,6 +34,11 @@
                 <version>${spring-cloud.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.careflow</groupId>
+                <artifactId>common-web</artifactId>
+                <version>${project.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

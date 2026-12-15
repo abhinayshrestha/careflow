@@ -29,12 +29,16 @@ spring:
         jwt:
           issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/careflow}
 
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] "
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info,metrics
+
   endpoint:
     health:
       show-details: always
