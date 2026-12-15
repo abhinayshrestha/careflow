@@ -1,0 +1,42 @@
+{
+  "realm": "careflow",
+  "enabled": true,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "roles": {
+    "realm": [
+      { "name": "FRONT_DESK" },
+      { "name": "BILLING" },
+      { "name": "PRACTICE_ADMIN" },
+      { "name": "PROVIDER" },
+      { "name": "PATIENT" },
+      { "name": "PLATFORM_SUPPORT" },
+      { "name": "AUDITOR" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "careflow-postman",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["https://oauth.pstmn.io/v1/callback"],
+      "webOrigins": ["+"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    }
+  ],
+  "users": [
+    {
+      "username": "frontdesk1",
+      "enabled": true,
+      "email": "frontdesk1@example.test",
+      "emailVerified": true,
+      "firstName": "Front",
+      "lastName": "Desk",
+      "credentials": [{ "type": "password", "value": "frontdesk1", "temporary": false }],
+      "realmRoles": ["FRONT_DESK"]
+    }
+  ]
+}
