@@ -1,0 +1,40 @@
+package com.careflow.patient.api;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/session")
+public class SessionController {
+
+    @GetMapping
+    public SessionResponse current(JwtAuthenticationToken authentication) {
+        List<String> roles = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+        return new SessionResponse(
+                authentication.getToken().getSubject(),
+                authentication.getName(),
+                roles,
+                authentication.getToken().getExpiresAt());
+    }
+
+    @GetMapping("/admin-check")
+    @PreAuthorize("hasRole('PRACTICE_ADMIN')")
+    public Map<String, String> adminCheck() {
+        return Map.of("result", "you are a practice admin");
+    }
+
+    public record SessionResponse(String userId, String username, List<String> roles, Instant expiresAt) {
+    }
+
+
+}
