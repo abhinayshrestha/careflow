@@ -1,5 +1,6 @@
 package com.careflow.common.web;
 
+import com.careflow.common.web.error.GlobalExceptionHandler;
 import com.careflow.common.web.security.KeycloakRealmRoleConverter;
 import com.careflow.common.web.tenant.TenantFilter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -40,6 +41,12 @@ public class CareflowWebAutoConfiguration {
                 );
 
         return http.build();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    GlobalExceptionHandler globalExceptionHandler() {
+        return new GlobalExceptionHandler();
     }
 
     @Bean
