@@ -16,6 +16,15 @@
       { "name": "AUDITOR" }
     ]
   },
+  "groups": [
+    {
+      "name": "practices",
+      "subGroups": [
+        { "name": "prc_demo1" },
+        { "name": "prc_demo2" }
+      ]
+    }
+  ],
   "clients": [
     {
       "clientId": "careflow-postman",
@@ -24,7 +33,22 @@
       "directAccessGrantsEnabled": true,
       "redirectUris": ["https://oauth.pstmn.io/v1/callback"],
       "webOrigins": ["+"],
-      "attributes": { "pkce.code.challenge.method": "S256" }
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "protocolMappers": [
+        {
+          "name": "practices",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "practices",
+            "full.path": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
     }
   ],
   "users": [
@@ -36,6 +60,28 @@
       "firstName": "Front",
       "lastName": "Desk",
       "credentials": [{ "type": "password", "value": "frontdesk1", "temporary": false }],
+      "realmRoles": ["FRONT_DESK"],
+      "groups": ["/practices/prc_demo1"]
+    },
+    {
+      "username": "frontdesk2",
+      "enabled": true,
+      "email": "frontdesk2@example.test",
+      "emailVerified": true,
+      "firstName": "Front",
+      "lastName": "Desk Two",
+      "credentials": [{ "type": "password", "value": "frontdesk2", "temporary": false }],
+      "realmRoles": ["FRONT_DESK"],
+      "groups": ["/practices/prc_demo2"]
+    },
+    {
+      "username": "orphan1",
+      "enabled": true,
+      "email": "orphan1@example.test",
+      "emailVerified": true,
+      "firstName": "No",
+      "lastName": "Practice",
+      "credentials": [{ "type": "password", "value": "orphan1", "temporary": false }],
       "realmRoles": ["FRONT_DESK"]
     }
   ]

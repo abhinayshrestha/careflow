@@ -2,6 +2,7 @@ package com.careflow.patient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -29,6 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 public class PatientServiceIntegrationTest {
 
     private static final String FRONT_DESK_TOKEN = "front-desk-token";
+    private static final String ORPHAN_TOKEN = "orphan-token";
 
     @Autowired
     MockMvc mockMvc;
@@ -41,7 +43,10 @@ public class PatientServiceIntegrationTest {
 
     @BeforeEach
     void stubTokens() {
-        given(jwtDecoder.decode(FRONT_DESK_TOKEN)).willReturn(jwtWithRoles("frontdesk1", "FRONT_DESK"));
+        given(jwtDecoder.decode(FRONT_DESK_TOKEN))
+                .willReturn(jwt(FRONT_DESK_TOKEN, "frontdesk1", List.of("/practices/prc_demo1"), "FRONT_DESK"));
+        given(jwtDecoder.decode(ORPHAN_TOKEN))
+                .willReturn(jwt(ORPHAN_TOKEN, "orphan1", List.of(), "FRONT_DESK"));
     }
 
     @Test
@@ -85,12 +90,26 @@ public class PatientServiceIntegrationTest {
                 .andExpect(header().string("X-Correlation-Id", "test-123"));
     }
 
-    private static Jwt jwtWithRoles(String username, String... roles) {
+    @Test
+    void practiceComesFromToken() throws Exception {
+        mockMvc.perform(get("/api/session").header("Authorization", "Bearer " + FRONT_DESK_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.practiceId").value("prc_demo1"));
+    }
+
+    @Test
+    void userWithoutPracticeIsForbidden() throws Exception {
+        mockMvc.perform(get("/api/session").header("Authorization", "Bearer " + ORPHAN_TOKEN))
+                .andExpect(status().isForbidden());
+    }
+
+    private static Jwt jwt(String tokenValue, String username, List<String> practices, String... roles) {
         Instant now = Instant.now();
-        return Jwt.withTokenValue(FRONT_DESK_TOKEN)
+        return Jwt.withTokenValue(tokenValue)
                 .header("alg", "none")
                 .subject("user-" + username)
                 .claim("preferred_username", username)
+                .claim("practices", practices)
                 .claim("realm_access", Map.of("roles", List.of(roles)))
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(300))
