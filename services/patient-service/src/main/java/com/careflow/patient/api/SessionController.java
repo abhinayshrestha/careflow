@@ -1,5 +1,6 @@
 package com.careflow.patient.api;
 
+import com.careflow.common.web.tenant.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -28,6 +29,7 @@ public class SessionController {
         return new SessionResponse(
                 authentication.getToken().getSubject(),
                 authentication.getName(),
+                TenantContext.require(),
                 roles,
                 authentication.getToken().getExpiresAt());
     }
@@ -38,7 +40,8 @@ public class SessionController {
         return Map.of("result", "you are a practice admin");
     }
 
-    public record SessionResponse(String userId, String username, List<String> roles, Instant expiresAt) {
+    public record SessionResponse(String userId, String username, String practiceId, List<String> roles,
+                                  Instant expiresAt) {
     }
 
 
