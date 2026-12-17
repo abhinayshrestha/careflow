@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -31,6 +33,10 @@ public class PatientServiceIntegrationTest {
 
     private static final String FRONT_DESK_TOKEN = "front-desk-token";
     private static final String ORPHAN_TOKEN = "orphan-token";
+    private static final String OTHER_PRACTICE_TOKEN = "other-practice-token";
+    private static final String VALID_PATIENT = """
+            {"firstName": "Maria", "lastName": "Lopez", "dateOfBirth": "1985-04-12"}
+            """;
 
     @Autowired
     MockMvc mockMvc;
@@ -47,6 +53,8 @@ public class PatientServiceIntegrationTest {
                 .willReturn(jwt(FRONT_DESK_TOKEN, "frontdesk1", List.of("/practices/prc_demo1"), "FRONT_DESK"));
         given(jwtDecoder.decode(ORPHAN_TOKEN))
                 .willReturn(jwt(ORPHAN_TOKEN, "orphan1", List.of(), "FRONT_DESK"));
+        given(jwtDecoder.decode(OTHER_PRACTICE_TOKEN))
+                .willReturn(jwt(OTHER_PRACTICE_TOKEN, "frontdesk2", List.of("/practices/prc_demo2"), "FRONT_DESK"));
     }
 
     @Test
@@ -102,6 +110,47 @@ public class PatientServiceIntegrationTest {
         mockMvc.perform(get("/api/session").header("Authorization", "Bearer " + ORPHAN_TOKEN))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void registeredPatientCanBeReadBySamePractice() throws Exception {
+        String location = mockMvc.perform(post("/api/patients")
+                        .header("Authorization", "Bearer " + FRONT_DESK_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_PATIENT))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getHeader("Location");
+        mockMvc.perform(get(location).header("Authorization", "Bearer " + FRONT_DESK_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lastName").value("Lopez"));
+
+    }
+
+    @Test
+    void otherPracticeGetsNotFound() throws Exception {
+        String location = mockMvc.perform(post("/api/patients")
+                        .header("Authorization", "Bearer " + FRONT_DESK_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_PATIENT))
+                .andReturn().getResponse().getHeader("Location");
+
+        mockMvc.perform(get(location).header("Authorization", "Bearer " + OTHER_PRACTICE_TOKEN))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void invalidPatientReturnsFieldErrors() throws Exception {
+        mockMvc.perform(post("/api/patients")
+                        .header("Authorization", "Bearer " + FRONT_DESK_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"firstName": "", "lastName": "Lopez", "dateOfBirth": "2999-01-01"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.firstName").exists())
+                .andExpect(jsonPath("$.errors.dateOfBirth").exists())
+                .andExpect(jsonPath("$.correlationId").exists());
+    }
+
 
     private static Jwt jwt(String tokenValue, String username, List<String> practices, String... roles) {
         Instant now = Instant.now();
