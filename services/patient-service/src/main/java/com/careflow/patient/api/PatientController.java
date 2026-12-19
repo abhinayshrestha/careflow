@@ -37,6 +37,21 @@ public class PatientController {
         return patientService.get(id);
     }
 
+    @PostMapping("/{id}/coverages")
+    @PreAuthorize("hasAnyRole('FRONT_DESK', 'PRACTICE_ADMIN')")
+    public ResponseEntity<CoverageResponse> addCoverage(@PathVariable UUID id,
+                                                        @Valid @RequestBody AddCoverageRequest request) {
+        CoverageResponse created = patientService.addCoverage(id, request);
+        return ResponseEntity.created(URI.create("/api/patients/" + id)).body(created);
+    }
+
+    @PostMapping("/{id}/coverages/{coverageId}/end")
+    @PreAuthorize("hasAnyRole('FRONT_DESK', 'PRACTICE_ADMIN')")
+    public CoverageResponse endCoverage(@PathVariable UUID id, @PathVariable UUID coverageId,
+                                        @Valid @RequestBody EndCoverageRequest request) {
+        return patientService.endCoverage(id, coverageId, request.effectiveTo());
+    }
+
     @GetMapping
     @PreAuthorize("hasAnyRole('FRONT_DESK', 'BILLING', 'PRACTICE_ADMIN', 'PROVIDER')")
     public PageResponse<PatientResponse> list(

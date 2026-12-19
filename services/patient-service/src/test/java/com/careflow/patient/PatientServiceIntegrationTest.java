@@ -64,7 +64,7 @@ public class PatientServiceIntegrationTest {
         );
         String table = jdbcTemplate.queryForObject(
                 "select to_regclass('public.patient')::text", String.class);
-        assertThat(applied).isEqualTo(1);
+        assertThat(applied).isEqualTo(2);
         assertThat(table).isEqualTo("patient");
     }
 
