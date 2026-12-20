@@ -18,6 +18,7 @@
 
     <modules>
         <module>platform/common-web</module>
+        <module>platform/common-data</module>
         <module>services/patient-service</module>
     </modules>
 
@@ -38,6 +39,11 @@
             <dependency>
                 <groupId>com.careflow</groupId>
                 <artifactId>common-web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.careflow</groupId>
+                <artifactId>common-data</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

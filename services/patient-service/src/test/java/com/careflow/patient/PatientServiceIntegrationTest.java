@@ -1,6 +1,7 @@
 package com.careflow.patient;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -58,14 +59,13 @@ public class PatientServiceIntegrationTest {
     }
 
     @Test
-    void flywayCreatesPatientTable() {
-        Integer applied = jdbcTemplate.queryForObject(
-                "select count(*) from flyway_schema_history where success", Integer.class
-        );
-        String table = jdbcTemplate.queryForObject(
-                "select to_regclass('public.patient')::text", String.class);
-        assertThat(applied).isEqualTo(2);
-        assertThat(table).isEqualTo("patient");
+    void migrationsEnableRowLevelSecurity() {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "select relname, relrowsecurity from pg_class where relname in ('patient', 'coverage') order by relname");
+
+        assertThat(rows)
+                .extracting(row -> row.get("relname"), row -> row.get("relrowsecurity"))
+                .containsExactly(tuple("coverage", true), tuple("patient", true));
     }
 
     @Test
