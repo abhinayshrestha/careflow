@@ -1,4 +1,4 @@
-package com.careflow.patient.config;
+package com.careflow.common.data;
 
 import com.careflow.common.web.tenant.TenantContext;
 import jakarta.persistence.EntityManager;
@@ -8,15 +8,14 @@ import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-public class TenantAwareJpaTransactionManager extends JpaTransactionManager {
+class TenantAwareJpaTransactionManager extends JpaTransactionManager {
 
-    TenantAwareJpaTransactionManager(EntityManagerFactory entityManagerFactory) {
-        super(entityManagerFactory);
+    TenantAwareJpaTransactionManager(EntityManagerFactory emf) {
+        super(emf);
     }
 
     @Override
     protected void doBegin(Object transaction, TransactionDefinition definition) {
-
         super.doBegin(transaction, definition);
         TenantContext.current().ifPresent(tenant -> {
             EntityManagerHolder holder = (EntityManagerHolder) TransactionSynchronizationManager.getResource(obtainEntityManagerFactory());
