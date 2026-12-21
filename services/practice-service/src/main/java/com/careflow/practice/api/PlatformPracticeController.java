@@ -2,6 +2,7 @@ package com.careflow.practice.api;
 
 import com.careflow.practice.application.PracticeService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,7 +25,7 @@ public class PlatformPracticeController {
     @PostMapping
     @PreAuthorize("hasRole('PLATFORM_SUPPORT')")
     ResponseEntity<PracticeResponse> onboard(@Valid @RequestBody OnboardPracticeRequest body) {
-        return ResponseEntity.created(URI.create("api/platform/practices" + body.id())).body(this.practiceService.onboard(body));
+        return ResponseEntity.status(HttpStatus.CREATED).body(this.practiceService.onboard(body));
     }
 
 }
