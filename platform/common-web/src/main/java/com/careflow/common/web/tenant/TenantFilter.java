@@ -24,10 +24,10 @@ public class TenantFilter extends OncePerRequestFilter {
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain chain
-    )throws ServletException, IOException {
+    ) throws ServletException, IOException {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if(!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) {
+        if (!(authentication instanceof JwtAuthenticationToken jwtAuthentication)) {
             chain.doFilter(request, response);
             return;
         }
@@ -36,6 +36,15 @@ public class TenantFilter extends OncePerRequestFilter {
                 .filter(group -> group.startsWith(PREFIX))
                 .map(group -> group.substring(PREFIX.length()))
                 .toList();
+
+        boolean platformRequest = request.getRequestURI().startsWith("/api/platform/");
+        boolean platformSupport = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_PLATFORM_SUPPORT".equals(authority.getAuthority()));
+
+        if (platformRequest && platformSupport) {
+            chain.doFilter(request, response);
+            return;
+        }
 
         if (practices.size() != 1) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "User must belong to exactly one practice");

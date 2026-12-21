@@ -83,6 +83,16 @@
       "lastName": "Practice",
       "credentials": [{ "type": "password", "value": "orphan1", "temporary": false }],
       "realmRoles": ["FRONT_DESK"]
+    },
+    {
+      "username": "support1",
+      "enabled": true,
+      "email": "support1@example.test",
+      "emailVerified": true,
+      "firstName": "Platform",
+      "lastName": "Support",
+      "credentials": [{ "type": "password", "value": "support1", "temporary": false }],
+      "realmRoles": ["PLATFORM_SUPPORT"]
     }
   ]
 }

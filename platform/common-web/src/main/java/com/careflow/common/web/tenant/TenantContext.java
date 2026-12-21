@@ -1,6 +1,9 @@
 package com.careflow.common.web.tenant;
 
+import org.slf4j.MDC;
+
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public class TenantContext {
 
@@ -25,6 +28,35 @@ public class TenantContext {
 
     public static void clear() {
         CURRENT.remove();
+    }
+
+    public static <T> T callAs(String tenantId, Supplier<T> work) {
+        if (tenantId == null || tenantId.isBlank()) {
+            throw new IllegalArgumentException("tenantId must not be blank");
+        }
+        String previousTenant = CURRENT.get();
+        String previousLogTenant = MDC.get(TenantFilter.MDC_KEY);
+        CURRENT.set(previousTenant);
+        MDC.put(TenantFilter.MDC_KEY, previousLogTenant);
+        try {
+            return work.get();
+        } finally {
+            restore(previousTenant, previousLogTenant);
+        }
+    }
+
+    private static void restore(String previousTenant, String previousLogTenant) {
+        if (previousTenant == null) {
+            CURRENT.remove();
+        } else {
+            CURRENT.set(previousTenant);
+        }
+        if (previousLogTenant == null) {
+            MDC.remove(TenantFilter.MDC_KEY);
+        } else {
+            MDC.put(TenantFilter.MDC_KEY, previousLogTenant);
+        }
+
     }
 
 }

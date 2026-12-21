@@ -1,0 +1,64 @@
+server:
+  port: 8101
+
+spring:
+
+  application:
+    name: practice-service
+
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/practice_db}
+    username: ${DB_USERNAME:practice_app}
+    password: ${DB_PASSWORD:practice_app_local}
+    hikari:
+      pool-name: practice-pool
+      maximum-pool-size: 10
+      connection-timeout: 3000
+
+  flyway:
+    user: ${FLYWAY_USER:practice_user}
+    password: ${FLYWAY_PASSWORD:practice_local}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        generate_statistics: true
+        default_batch_fetch_size: 50
+        jdbc:
+          time_zone: UTC
+
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/careflow}
+
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] [%X{tenantId:-}] "
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+  endpoint:
+    health:
+      show-details: always
+
+  devtools:
+    restart:
+      additional-exclude: db/migration/**
