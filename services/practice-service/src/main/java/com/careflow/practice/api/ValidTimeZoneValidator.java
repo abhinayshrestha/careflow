@@ -17,8 +17,7 @@ public class ValidTimeZoneValidator
         }
 
         try {
-            ZoneId.of(value); // Checks whether the time zone is recognized.
-            return true;
+           return ZoneId.getAvailableZoneIds().contains(value); // Checks whether the time zone is recognized.
         } catch (DateTimeException e) { // Handles invalid time zones.
             return false;
         }

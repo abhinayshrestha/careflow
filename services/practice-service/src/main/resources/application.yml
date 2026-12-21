@@ -29,7 +29,6 @@ spring:
       ddl-auto: validate
     properties:
       hibernate:
-        generate_statistics: true
         default_batch_fetch_size: 50
         jdbc:
           time_zone: UTC
@@ -38,6 +37,10 @@ spring:
     web:
       pageable:
         max-page-size: 100
+
+  devtools:
+    restart:
+      additional-exclude: db/migration/**
 
   security:
     oauth2:
@@ -59,6 +62,3 @@ management:
     health:
       show-details: always
 
-  devtools:
-    restart:
-      additional-exclude: db/migration/**

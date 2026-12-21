@@ -36,8 +36,8 @@ public class TenantContext {
         }
         String previousTenant = CURRENT.get();
         String previousLogTenant = MDC.get(TenantFilter.MDC_KEY);
-        CURRENT.set(previousTenant);
-        MDC.put(TenantFilter.MDC_KEY, previousLogTenant);
+        CURRENT.set(tenantId);
+        MDC.put(TenantFilter.MDC_KEY, tenantId);
         try {
             return work.get();
         } finally {
