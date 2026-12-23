@@ -25,7 +25,7 @@ public class PracticeService {
 
     public PracticeResponse onboard(OnboardPracticeRequest body) {
         return TenantContext.callAs(body.id(), () -> transactionTemplate.execute(status -> {
-                    Practice practice = Practice.onBoard(
+                    Practice practice = Practice.onboard(
                             body.id(),
                             body.name().trim(),
                             body.taxId().trim(),
@@ -37,8 +37,9 @@ public class PracticeService {
 
     @Transactional(readOnly = true)
     public PracticeResponse getCurrent() {
-        Practice practice = practiceRepository.findById(TenantContext.require())
-                .orElseThrow(() -> new NotFoundException("Practice", TenantContext.require()));
+        String tenantId = TenantContext.require();
+        Practice practice = practiceRepository.findById(tenantId)
+                .orElseThrow(() -> new NotFoundException("Practice", tenantId));
         return PracticeResponse.from(practice);
     }
 

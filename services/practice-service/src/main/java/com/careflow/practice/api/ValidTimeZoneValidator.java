@@ -3,7 +3,6 @@ package com.careflow.practice.api;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-import java.time.DateTimeException;
 import java.time.ZoneId;
 
 public class ValidTimeZoneValidator

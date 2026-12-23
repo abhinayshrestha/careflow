@@ -34,7 +34,7 @@ public class Practice {
     protected Practice() {
     }
 
-    public static Practice onBoard(String id, String name, String taxId, ZoneId timeZone) {
+    public static Practice onboard(String id, String name, String taxId, ZoneId timeZone) {
         Practice practice = new Practice();
         practice.id = id;
         practice.name = name;
