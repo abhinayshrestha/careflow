@@ -52,7 +52,7 @@ public class LocationController {
     ResponseEntity<LocationResponse> update(@PathVariable UUID id,
                                                      @RequestHeader(value = "If-Match", required = false) String ifMatch,
                                                      @Valid @RequestBody LocationRequest req) {
-        Long expectedVersion = ETags.parseIfMatch(ifMatch);
+        long expectedVersion = ETags.parseIfMatch(ifMatch);
         LocationResponse response = locationService.updateLocation(id, req, expectedVersion);
         return ResponseEntity.ok() // Returns HTTP 200.
                 .eTag(ETags.format(response.version())) // Sets the updated version.

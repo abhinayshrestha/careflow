@@ -57,7 +57,7 @@ public class Location {
         if(this.status == LocationStatus.INACTIVE) {
             throw new BusinessRuleException("Inactive location cannot be updated");
         }
-        this.name = name;
+        this.name = name.trim();
         this.address = address;
         this.phone = phone;
         this.updatedAt = Instant.now();

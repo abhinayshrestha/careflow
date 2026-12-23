@@ -40,13 +40,7 @@ public record LocationResponse(
         return new LocationResponse(
                 location.getId(),
                 location.getName(),
-                new AddressResponse(
-                        location.getAddress().line1(),
-                        location.getAddress().line2(),
-                        location.getAddress().city(),
-                        location.getAddress().state(),
-                        location.getAddress().zip()
-                ),
+                AddressResponse.from(location.getAddress()),
                 location.getPhone(),
                 location.getStatus(),
                 location.getCreatedAt(),

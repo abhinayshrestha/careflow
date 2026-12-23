@@ -3,7 +3,7 @@ package com.careflow.practice.api;
 import com.careflow.common.web.error.PreconditionFailedException;
 import com.careflow.common.web.error.PreconditionRequiredException;
 
-public class ETags {
+class ETags {
 
     private ETags() {
     }
