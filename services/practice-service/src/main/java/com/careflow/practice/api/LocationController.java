@@ -40,18 +40,20 @@ public class LocationController {
         return this.locationService.findAllLocation();
     }
 
-    @GetMapping("/${id}")
+    @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('FRONT_DESK', 'BILLING', 'PRACTICE_ADMIN', 'PROVIDER')")
-    LocationResponse getLocationDetail(@PathVariable UUID id) {
-        return this.locationService.getLocationDetail(id);
+    ResponseEntity<LocationResponse> getLocationDetail(@PathVariable UUID id) {
+        LocationResponse response = this.locationService.getLocationDetail(id);
+        return ResponseEntity.ok().eTag(ETags.format(response.version())).body(response);
     }
 
-    @PutMapping("/${id}")
+    @PutMapping("/{id}")
     @PreAuthorize("hasRole('PRACTICE_ADMIN')")
-    ResponseEntity<LocationResponse> findAllLocation(@PathVariable UUID id,
+    ResponseEntity<LocationResponse> update(@PathVariable UUID id,
                                                      @RequestHeader(value = "If-Match", required = false) String ifMatch,
-                                                     @Valid @RequestHeader LocationRequest req) {
-        LocationResponse response = locationService.updateLocation(id, req, ifMatch);
+                                                     @Valid @RequestBody LocationRequest req) {
+        Long expectedVersion = ETags.parseIfMatch(ifMatch);
+        LocationResponse response = locationService.updateLocation(id, req, expectedVersion);
         return ResponseEntity.ok() // Returns HTTP 200.
                 .eTag(ETags.format(response.version())) // Sets the updated version.
                 .body(response);

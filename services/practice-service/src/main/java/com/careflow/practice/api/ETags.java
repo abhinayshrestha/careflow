@@ -8,11 +8,11 @@ public class ETags {
     private ETags() {
     }
 
-    public static String format(long version) {
+    static String format(long version) {
         return "\"" + version + "\"";
     }
 
-    public static long parseIfMatch(String header) {
+    static long parseIfMatch(String header) {
         if (header == null) {
             throw new PreconditionRequiredException("If-Match header is required");
         }

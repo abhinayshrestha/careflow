@@ -43,7 +43,7 @@ public class LocationService {
         return LocationResponse.from(resp);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<LocationResponse> findAllLocation() {
         return this.locationRepository.findAllByTenantIdOrderByNameAsc(TenantContext.require())
                 .stream()
@@ -51,17 +51,16 @@ public class LocationService {
                 .toList();
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public LocationResponse getLocationDetail(UUID id) {
         Location location = findById(id);
         return LocationResponse.from(location);
     }
 
     @Transactional
-    public LocationResponse updateLocation(UUID id, LocationRequest req, String version) {
+    public LocationResponse updateLocation(UUID id, LocationRequest req, Long expectedVersion) {
         Location location = findById(id);
-        Long parsedVersion = ETags.parseIfMatch(version);
-        if(location.getVersion() != parsedVersion) {
+        if(!location.getVersion().equals(expectedVersion)) {
             throw new PreconditionFailedException("Location version mismatch");
         }
         Address address = new Address( // Constructs the updated address.
@@ -82,7 +81,7 @@ public class LocationService {
     Location findById(UUID id) {
         String tenantId = TenantContext.require();
         return this.locationRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new NotFoundException("Location", tenantId));
+                .orElseThrow(() -> new NotFoundException("Location", id));
     }
 
     @Transactional

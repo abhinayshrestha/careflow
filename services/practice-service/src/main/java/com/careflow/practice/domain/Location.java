@@ -44,7 +44,7 @@ public class Location {
         Location location = new Location();
         location.id = UUID.randomUUID();
         location.tenantId = tenantId;
-        location.name = name;
+        location.name = name.trim();
         location.address = address;
         location.phone = phone;
         location.status = LocationStatus.ACTIVE;
@@ -60,6 +60,7 @@ public class Location {
         this.name = name;
         this.address = address;
         this.phone = phone;
+        this.updatedAt = Instant.now();
     }
 
     public void deactivate() {
@@ -67,6 +68,7 @@ public class Location {
             throw new BusinessRuleException("Location is already inactive");
         }
         this.status = LocationStatus.INACTIVE;
+        this.updatedAt = Instant.now();
     }
 
     public UUID getId() {
