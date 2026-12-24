@@ -29,7 +29,6 @@ spring:
       ddl-auto: validate
     properties:
       hibernate:
-        generate_statistics: true
         default_batch_fetch_size: 50
         jdbc:
           time_zone: UTC
@@ -45,6 +44,10 @@ spring:
         jwt:
           issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/careflow}
 
+  devtools:
+    restart:
+      additional-exclude: db/migration/**
+
 logging:
   pattern:
     correlation: "[%X{correlationId:-}] [%X{tenantId:-}] "
@@ -58,7 +61,3 @@ management:
   endpoint:
     health:
       show-details: always
-
-  devtools:
-    restart:
-      additional-exclude: db/migration/**

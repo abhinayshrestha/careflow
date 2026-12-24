@@ -19,7 +19,7 @@ import javax.sql.DataSource;
 @AutoConfiguration(before = HibernateJpaAutoConfiguration.class, after = DataSourceAutoConfiguration.class)
 @ConditionalOnClass(LocalContainerEntityManagerFactoryBean.class)
 @ConditionalOnSingleCandidate(DataSource.class)
-class CareflowDataAutoConfiguration {
+public class CareflowDataAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(TransactionManager.class)

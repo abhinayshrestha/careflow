@@ -20,6 +20,7 @@
         <module>platform/common-web</module>
         <module>platform/common-data</module>
         <module>services/patient-service</module>
+        <module>services/practice-service</module>
     </modules>
 
     <properties>
