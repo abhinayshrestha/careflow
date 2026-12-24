@@ -42,10 +42,10 @@ public class Provider {
     @Column(nullable = false)
     private ProviderStatus status;
 
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", updatable = false, nullable = false)
     private Instant createdAt;
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
     @Version
@@ -55,37 +55,41 @@ public class Provider {
     }
 
     public static Provider register(String tenantId, String npi, String firstName, String lastName, ProviderType type, String taxonomyCode, String licenseNumber, String licenseState) {
-        if(requireMatchingTaxonomy(type, taxonomyCode)) {
-            throw new BusinessRuleException("Mismatch provide_type and taxonomy_code");
+        if (!requireMatchingTaxonomy(type, taxonomyCode)) {
+            throw new BusinessRuleException(
+                    "Taxonomy code " + taxonomyCode + " does not match provider type " + type);
         }
         Provider provider = new Provider();
         provider.id = UUID.randomUUID();
         provider.tenantId = tenantId;
         provider.npi = npi;
-        provider.firstName = firstName;
-        provider.lastName = lastName;
+        provider.firstName = firstName.trim();
+        provider.lastName = lastName.trim();
         provider.providerType = type;
         provider.taxonomyCode = taxonomyCode;
         provider.licenseNumber = licenseNumber;
+        provider.status = ProviderStatus.ACTIVE;
         provider.licenseState = licenseState;
         provider.createdAt = Instant.now();
         provider.updatedAt = Instant.now();
         return provider;
     }
 
-    public void update(String firstName,String lastName,ProviderType type,String taxonomyCode,String licenseNumber,String licenseState) {
-        if(this.status == ProviderStatus.INACTIVE) {
+    public void update(String firstName, String lastName, ProviderType type, String taxonomyCode, String licenseNumber, String licenseState) {
+        if (this.status == ProviderStatus.INACTIVE) {
             throw new BusinessRuleException("Inactive provider cannot be updated");
         }
-        if(requireMatchingTaxonomy(type, taxonomyCode)) {
-            throw new BusinessRuleException("Mismatch provide_type and taxonomy_code");
+        if (!requireMatchingTaxonomy(type, taxonomyCode)) {
+            throw new BusinessRuleException(
+                    "Taxonomy code " + taxonomyCode + " does not match provider type " + type);
         }
-        this.firstName = firstName;
-        this.lastName = lastName;
+        this.firstName = firstName.trim();
+        this.lastName = lastName.trim();
         this.providerType = type;
         this.taxonomyCode = taxonomyCode;
         this.licenseState = licenseState;
         this.licenseNumber = licenseNumber;
+        this.updatedAt = Instant.now();
     }
 
     private static boolean requireMatchingTaxonomy(ProviderType type, String taxonomyCode) {
@@ -93,7 +97,7 @@ public class Provider {
     }
 
     public void deactivate() {
-        if(this.status == ProviderStatus.INACTIVE) {
+        if (this.status == ProviderStatus.INACTIVE) {
             throw new BusinessRuleException("Provider is already inactive.");
         }
         this.status = ProviderStatus.INACTIVE;

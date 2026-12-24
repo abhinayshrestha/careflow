@@ -59,7 +59,6 @@ public class LocationService {
     @Transactional
     public LocationResponse updateLocation(UUID id, LocationRequest req, long expectedVersion) {
         Location location = findById(id);
-        System.out.println(location.getVersion()+ "   " +expectedVersion);
         if(!location.getVersion().equals(expectedVersion)) {
             throw new PreconditionFailedException("Location version mismatch");
         }
