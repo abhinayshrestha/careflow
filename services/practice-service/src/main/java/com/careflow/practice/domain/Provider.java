@@ -55,7 +55,7 @@ public class Provider {
     }
 
     public static Provider register(String tenantId, String npi, String firstName, String lastName, ProviderType type, String taxonomyCode, String licenseNumber, String licenseState) {
-        if (!requireMatchingTaxonomy(type, taxonomyCode)) {
+        if (!matchesTaxonomy(type, taxonomyCode)) {
             throw new BusinessRuleException(
                     "Taxonomy code " + taxonomyCode + " does not match provider type " + type);
         }
@@ -79,7 +79,7 @@ public class Provider {
         if (this.status == ProviderStatus.INACTIVE) {
             throw new BusinessRuleException("Inactive provider cannot be updated");
         }
-        if (!requireMatchingTaxonomy(type, taxonomyCode)) {
+        if (!matchesTaxonomy(type, taxonomyCode)) {
             throw new BusinessRuleException(
                     "Taxonomy code " + taxonomyCode + " does not match provider type " + type);
         }
@@ -92,7 +92,7 @@ public class Provider {
         this.updatedAt = Instant.now();
     }
 
-    private static boolean requireMatchingTaxonomy(ProviderType type, String taxonomyCode) {
+    private static boolean matchesTaxonomy(ProviderType type, String taxonomyCode) {
         return type.accepts(taxonomyCode);
     }
 
@@ -101,6 +101,7 @@ public class Provider {
             throw new BusinessRuleException("Provider is already inactive.");
         }
         this.status = ProviderStatus.INACTIVE;
+        this.updatedAt = Instant.now();
     }
 
     public UUID getId() {
