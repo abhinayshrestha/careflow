@@ -3,11 +3,11 @@ package com.careflow.practice.api;
 import com.careflow.practice.application.ProviderService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.net.URL;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +22,7 @@ public class ProviderController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('PRACTICE_ADMIN')")
     ResponseEntity<ProviderResponse> register(@Valid @RequestBody RegisterProviderRequest request) {
         ProviderResponse response = this.providerService.register(request);
         URI url = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(response.id()).toUri();
@@ -29,14 +30,33 @@ public class ProviderController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('FRONT_DESK', 'BILLING', 'PRACTICE_ADMIN', 'PROVIDER')")
     List<ProviderResponse> list() {
         return this.providerService.list();
     }
 
-    @GetMapping("{id}")
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('FRONT_DESK', 'BILLING', 'PRACTICE_ADMIN', 'PROVIDER')")
     ResponseEntity<ProviderResponse> get(@PathVariable UUID id) {
         ProviderResponse providerResponse = this.providerService.get(id);
         return ResponseEntity.ok().eTag(ETags.format(providerResponse.version())).body(providerResponse);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('PRACTICE_ADMIN')")
+    ResponseEntity<ProviderResponse> update(@PathVariable UUID id,
+                                            @Valid @RequestBody UpdateProviderRequest request,
+                                            @RequestHeader("If-Match") String ifMatch) {
+        long expectedEtag = ETags.parseIfMatch(ifMatch);
+        ProviderResponse response = this.providerService.update(id, request, expectedEtag);
+        return ResponseEntity.ok().eTag(ETags.format(response.version())).body(response);
+    }
+
+    @PostMapping("/{id}/deactivate")
+    @PreAuthorize("hasRole('PRACTICE_ADMIN')")
+    public ResponseEntity<Void> deactivate(@PathVariable UUID id) {
+        providerService.deactivate(id);
+        return ResponseEntity.noContent().build();
     }
 
 }
