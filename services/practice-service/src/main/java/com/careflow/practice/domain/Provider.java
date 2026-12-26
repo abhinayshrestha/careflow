@@ -4,7 +4,8 @@ import com.careflow.common.web.error.BusinessRuleException;
 import jakarta.persistence.*;
 
 import java.time.Instant;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "provider")
@@ -41,6 +42,14 @@ public class Provider {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProviderStatus status;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "provider_location",
+            joinColumns = @JoinColumn(name = "provider_id")
+    )
+    @Column(name = "location_id", nullable = false)
+    private Set<UUID> locationIds = new HashSet<>();
 
     @Column(name = "created_at", updatable = false, nullable = false)
     private Instant createdAt;
@@ -102,6 +111,19 @@ public class Provider {
         }
         this.status = ProviderStatus.INACTIVE;
         this.updatedAt = Instant.now();
+    }
+
+    public void assignLocations(Set<UUID> ids) {
+        if(this.status == ProviderStatus.INACTIVE){
+            throw new BusinessRuleException("Provider is already inactive.");
+        }
+        this.locationIds.retainAll(ids);
+        this.locationIds.addAll(ids);
+        this.updatedAt = Instant.now();
+    }
+
+    public Set<UUID> getLocationIds() {
+        return Collections.unmodifiableSet(this.locationIds);
     }
 
     public UUID getId() {

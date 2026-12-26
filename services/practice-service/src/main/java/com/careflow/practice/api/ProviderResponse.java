@@ -5,6 +5,7 @@ import com.careflow.practice.domain.ProviderStatus;
 import com.careflow.practice.domain.ProviderType;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public record ProviderResponse(
@@ -19,7 +20,8 @@ public record ProviderResponse(
         ProviderStatus status,
         Instant createdAt,
         Instant updatedAt,
-        Long version
+        Long version,
+        List<UUID> locations
 ) {
 
     public static ProviderResponse from(Provider provider) {
@@ -35,7 +37,8 @@ public record ProviderResponse(
                 provider.getStatus(),
                 provider.getCreatedAt(),
                 provider.getUpdatedAt(),
-                provider.getVersion()
+                provider.getVersion(),
+                provider.getLocationIds().stream().sorted().toList()
         );
     }
 

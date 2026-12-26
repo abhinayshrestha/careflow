@@ -46,9 +46,9 @@ public class ProviderController {
     @PreAuthorize("hasRole('PRACTICE_ADMIN')")
     ResponseEntity<ProviderResponse> update(@PathVariable UUID id,
                                             @Valid @RequestBody UpdateProviderRequest request,
-                                            @RequestHeader("If-Match") String ifMatch) {
-        long expectedEtag = ETags.parseIfMatch(ifMatch);
-        ProviderResponse response = this.providerService.update(id, request, expectedEtag);
+                                            @RequestHeader(value = "If-Match", required = false) String ifMatch) {
+        long expectedVersion = ETags.parseIfMatch(ifMatch);
+        ProviderResponse response = this.providerService.update(id, request, expectedVersion);
         return ResponseEntity.ok().eTag(ETags.format(response.version())).body(response);
     }
 
@@ -57,6 +57,16 @@ public class ProviderController {
     public ResponseEntity<Void> deactivate(@PathVariable UUID id) {
         providerService.deactivate(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/locations")
+    @PreAuthorize("hasRole('PRACTICE_ADMIN')")
+    public ResponseEntity<ProviderResponse> assignLocations(@Valid @RequestBody AssignLocationsRequest request,
+                                                            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+                                                            @PathVariable UUID id) {
+        long expectedVersion = ETags.parseIfMatch(ifMatch);
+        ProviderResponse response = this.providerService.assignLocations(id, request, expectedVersion);
+        return ResponseEntity.ok().eTag(ETags.format(response.version())).body(response);
     }
 
 }

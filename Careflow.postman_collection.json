@@ -1,0 +1,1220 @@
+{
+	"info": {
+		"_postman_id": "b2dde0ce-ca82-4887-a2b1-4cb72db11327",
+		"name": "Careflow",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "20136189",
+		"description": "CareFlow APIs, one folder per microservice.\n\n**Auth:** collection uses Bearer `{{accessToken}}`. A collection pre-request script logs in as `{{user}}` (default admin1) automatically. Switch user with *Auth \u2192 Login as \u2026*.\n\n**Chaining:** Create/Get requests save ids and ETags (`locationId`, `locationEtag`, `providerId`, ...) so Update/Deactivate work without editing URLs or If-Match.\n\nEnvironment values for `url` / `practice-url` override the collection defaults."
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"description": "Run a **Login as \u2026** request to switch the active user. Every other request auto-fetches a token for `{{user}}` if needed.",
+			"item": [
+				{
+					"name": "Login as admin1",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "password"
+								},
+								{
+									"key": "client_id",
+									"value": "careflow-postman"
+								},
+								{
+									"key": "username",
+									"value": "admin1"
+								},
+								{
+									"key": "password",
+									"value": "admin1"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{keycloak-url}}/realms/careflow/protocol/openid-connect/token",
+							"host": [
+								"{{keycloak-url}}"
+							],
+							"path": [
+								"realms",
+								"careflow",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						},
+						"description": "PRACTICE_ADMIN @ prc_demo1. Makes **admin1** the active user for every request in this collection."
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('token issued', () => pm.response.to.have.status(200));",
+									"const t = pm.response.json();",
+									"pm.collectionVariables.set('user', 'admin1');",
+									"pm.collectionVariables.set('accessToken', t.access_token);",
+									"pm.collectionVariables.set('accessTokenUser', pm.collectionVariables.get('user'));",
+									"pm.collectionVariables.set('accessTokenExpiry', Date.now() + (t.expires_in - 15) * 1000);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login as frontdesk1",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "password"
+								},
+								{
+									"key": "client_id",
+									"value": "careflow-postman"
+								},
+								{
+									"key": "username",
+									"value": "frontdesk1"
+								},
+								{
+									"key": "password",
+									"value": "frontdesk1"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{keycloak-url}}/realms/careflow/protocol/openid-connect/token",
+							"host": [
+								"{{keycloak-url}}"
+							],
+							"path": [
+								"realms",
+								"careflow",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						},
+						"description": "FRONT_DESK @ prc_demo1. Makes **frontdesk1** the active user for every request in this collection."
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('token issued', () => pm.response.to.have.status(200));",
+									"const t = pm.response.json();",
+									"pm.collectionVariables.set('user', 'frontdesk1');",
+									"pm.collectionVariables.set('accessToken', t.access_token);",
+									"pm.collectionVariables.set('accessTokenUser', pm.collectionVariables.get('user'));",
+									"pm.collectionVariables.set('accessTokenExpiry', Date.now() + (t.expires_in - 15) * 1000);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login as frontdesk2",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "password"
+								},
+								{
+									"key": "client_id",
+									"value": "careflow-postman"
+								},
+								{
+									"key": "username",
+									"value": "frontdesk2"
+								},
+								{
+									"key": "password",
+									"value": "frontdesk2"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{keycloak-url}}/realms/careflow/protocol/openid-connect/token",
+							"host": [
+								"{{keycloak-url}}"
+							],
+							"path": [
+								"realms",
+								"careflow",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						},
+						"description": "FRONT_DESK @ prc_demo2. Makes **frontdesk2** the active user for every request in this collection."
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('token issued', () => pm.response.to.have.status(200));",
+									"const t = pm.response.json();",
+									"pm.collectionVariables.set('user', 'frontdesk2');",
+									"pm.collectionVariables.set('accessToken', t.access_token);",
+									"pm.collectionVariables.set('accessTokenUser', pm.collectionVariables.get('user'));",
+									"pm.collectionVariables.set('accessTokenExpiry', Date.now() + (t.expires_in - 15) * 1000);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login as support1",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "password"
+								},
+								{
+									"key": "client_id",
+									"value": "careflow-postman"
+								},
+								{
+									"key": "username",
+									"value": "support1"
+								},
+								{
+									"key": "password",
+									"value": "support1"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{keycloak-url}}/realms/careflow/protocol/openid-connect/token",
+							"host": [
+								"{{keycloak-url}}"
+							],
+							"path": [
+								"realms",
+								"careflow",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						},
+						"description": "PLATFORM_SUPPORT, no practice (only for /api/platform/**). Makes **support1** the active user for every request in this collection."
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('token issued', () => pm.response.to.have.status(200));",
+									"const t = pm.response.json();",
+									"pm.collectionVariables.set('user', 'support1');",
+									"pm.collectionVariables.set('accessToken', t.access_token);",
+									"pm.collectionVariables.set('accessTokenUser', pm.collectionVariables.get('user'));",
+									"pm.collectionVariables.set('accessTokenExpiry', Date.now() + (t.expires_in - 15) * 1000);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login as orphan1",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "grant_type",
+									"value": "password"
+								},
+								{
+									"key": "client_id",
+									"value": "careflow-postman"
+								},
+								{
+									"key": "username",
+									"value": "orphan1"
+								},
+								{
+									"key": "password",
+									"value": "orphan1"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{keycloak-url}}/realms/careflow/protocol/openid-connect/token",
+							"host": [
+								"{{keycloak-url}}"
+							],
+							"path": [
+								"realms",
+								"careflow",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						},
+						"description": "FRONT_DESK, no practice (expect 403 everywhere). Makes **orphan1** the active user for every request in this collection."
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('token issued', () => pm.response.to.have.status(200));",
+									"const t = pm.response.json();",
+									"pm.collectionVariables.set('user', 'orphan1');",
+									"pm.collectionVariables.set('accessToken', t.access_token);",
+									"pm.collectionVariables.set('accessTokenUser', pm.collectionVariables.get('user'));",
+									"pm.collectionVariables.set('accessTokenExpiry', Date.now() + (t.expires_in - 15) * 1000);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "practice-service",
+			"description": "Practice service (default http://localhost:8101). Base URL variable: `practice-url`.",
+			"item": [
+				{
+					"name": "Platform Practices",
+					"description": "Platform-level operations. Role: PLATFORM_SUPPORT (login as support1).",
+					"item": [
+						{
+							"name": "Create Practice",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/platform/practices",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"platform",
+										"practices"
+									]
+								},
+								"description": "Onboard a new practice (tenant). Role: PLATFORM_SUPPORT.\n\n- `id`: `prc_` + 3-28 lowercase letters/digits\n- `taxId`: `NN-NNNNNNN`\n- `timeZone`: IANA id\n\n201 created, 409 if id exists, 400 on invalid fields.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"id\": \"prc_demo{{$timestamp}}\",\n  \"name\": \"Bright Teeth Dallas\",\n  \"taxId\": \"98-7654321\",\n  \"timeZone\": \"America/Chicago\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 201', () => pm.response.to.have.status(201));",
+											"if ([200, 201].includes(pm.response.code)) {",
+											"    pm.collectionVariables.set('practiceId', pm.response.json().id);",
+											"}"
+										]
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Practices",
+					"description": "Current user's practice. Roles: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER.",
+					"item": [
+						{
+							"name": "Get Practice",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/practices/me",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"practices",
+										"me"
+									]
+								},
+								"description": "Practice of the logged-in user (from the `practices` token claim). Roles: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));"
+										]
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Locations",
+					"description": "Practice locations. Reads: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER. Writes: PRACTICE_ADMIN.",
+					"item": [
+						{
+							"name": "Create location",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/locations",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"locations"
+									]
+								},
+								"description": "Role: PRACTICE_ADMIN. Saves `locationId` and `locationEtag`.\n\n- `state`: 2 uppercase letters\n- `zip`: `NNNNN` or `NNNNN-NNNN`\n- `phone`: `+1` + 10 digits\n\n409 if name already used in this practice (case-insensitive).",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Irving Main Office {{$timestamp}}\",\n  \"address\": {\n    \"line1\": \"123 MacArthur Blvd\",\n    \"line2\": \"Suite 200\",\n    \"city\": \"Irving\",\n    \"state\": \"TX\",\n    \"zip\": \"75038\"\n  },\n  \"phone\": \"+12145550100\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 201', () => pm.response.to.have.status(201));",
+											"if ([200, 201].includes(pm.response.code)) {",
+											"    pm.collectionVariables.set('locationId', pm.response.json().id);",
+											"    const etag = pm.response.headers.get('ETag');",
+											"    if (etag) pm.collectionVariables.set('locationEtag', etag);",
+											"}"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get All Location",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/locations",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"locations"
+									]
+								},
+								"description": "All locations of the current practice, sorted by name. Roles: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get Location",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/locations/{{locationId}}",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"locations",
+										"{{locationId}}"
+									]
+								},
+								"description": "Roles: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER. Refreshes `locationEtag`. 404 if not in your practice."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));",
+											"if ([200, 201].includes(pm.response.code)) {",
+											"    const etag = pm.response.headers.get('ETag');",
+											"    if (etag) pm.collectionVariables.set('locationEtag', etag);",
+											"}"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Update Location",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "If-Match",
+										"value": "{{locationEtag}}",
+										"description": "Current ETag. Filled automatically by Create/Get/Update."
+									}
+								],
+								"url": {
+									"raw": "{{practice-url}}/api/locations/{{locationId}}",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"locations",
+										"{{locationId}}"
+									]
+								},
+								"description": "Role: PRACTICE_ADMIN. Needs `If-Match` with current ETag.\n\n428 if header missing, 412 if stale, 422 if location inactive.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Irving Main Office Updated {{$timestamp}}\",\n  \"address\": {\n    \"line1\": \"123 MacArthur Blvd\",\n    \"line2\": \"Suite 200\",\n    \"city\": \"Irving\",\n    \"state\": \"TX\",\n    \"zip\": \"75038\"\n  },\n  \"phone\": \"+12145550100\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));",
+											"if ([200, 201].includes(pm.response.code)) {",
+											"    const etag = pm.response.headers.get('ETag');",
+											"    if (etag) pm.collectionVariables.set('locationEtag', etag);",
+											"}"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Deactivate Location",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/locations/{{locationId}}/deactivate",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"locations",
+										"{{locationId}}",
+										"deactivate"
+									]
+								},
+								"description": "Role: PRACTICE_ADMIN. 204 on success, 422 if already inactive."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 204', () => pm.response.to.have.status(204));"
+										]
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Providers",
+					"description": "Dentists and hygienists. Reads: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER. Writes: PRACTICE_ADMIN.",
+					"item": [
+						{
+							"name": "Register Provider",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/providers",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"providers"
+									]
+								},
+								"description": "Role: PRACTICE_ADMIN. Pre-request script generates a valid random `npi`. Saves `providerId`, `providerEtag`.\n\n- DENTIST taxonomy starts `122`, HYGIENIST starts `124Q` (else 422)\n- `taxonomyCode`: `NNN` + 6 of `[0-9A-Z]` + `X`\n\n409 if NPI already in this practice.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"npi\": \"{{npi}}\",\n  \"firstName\": \"Ava\",\n  \"lastName\": \"Nguyen\",\n  \"type\": \"DENTIST\",\n  \"taxonomyCode\": \"1223G0001X\",\n  \"licenseNumber\": \"TX-D-1001\",\n  \"licenseState\": \"TX\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "prerequest",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Generates a valid random NPI (Luhn with 80840 prefix) into {{npi}}.",
+											"let base = String(1 + Math.floor(Math.random() * 9));",
+											"for (let i = 0; i < 8; i++) base += Math.floor(Math.random() * 10);",
+											"let total = 24;",
+											"for (let i = 0; i < 9; i++) {",
+											"    let d = Number(base[i]);",
+											"    if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; }",
+											"    total += d;",
+											"}",
+											"pm.variables.set('npi', base + ((10 - total % 10) % 10));"
+										]
+									}
+								},
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 201', () => pm.response.to.have.status(201));",
+											"if ([200, 201].includes(pm.response.code)) {",
+											"    pm.collectionVariables.set('providerId', pm.response.json().id);",
+											"    const etag = pm.response.headers.get('ETag');",
+											"    if (etag) pm.collectionVariables.set('providerEtag', etag);",
+											"}"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get All Providers",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/providers",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"providers"
+									]
+								},
+								"description": "Sorted by last name, first name. Roles: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get Provider",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/providers/{{providerId}}",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"providers",
+										"{{providerId}}"
+									]
+								},
+								"description": "Roles: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER. Refreshes `providerEtag`."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));",
+											"if ([200, 201].includes(pm.response.code)) {",
+											"    const etag = pm.response.headers.get('ETag');",
+											"    if (etag) pm.collectionVariables.set('providerEtag', etag);",
+											"}"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Update Provider",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "If-Match",
+										"value": "{{providerEtag}}",
+										"description": "Current ETag. Filled automatically by Create/Get/Update."
+									}
+								],
+								"url": {
+									"raw": "{{practice-url}}/api/providers/{{providerId}}",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"providers",
+										"{{providerId}}"
+									]
+								},
+								"description": "Role: PRACTICE_ADMIN. Needs `If-Match`. NPI cannot change.\n\n428 missing header, 412 stale, 422 inactive or taxonomy mismatch.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"firstName\": \"Ava\",\n  \"lastName\": \"Nguyen-Lee\",\n  \"type\": \"DENTIST\",\n  \"taxonomyCode\": \"1223G0001X\",\n  \"licenseNumber\": \"TX-D-1001A\",\n  \"licenseState\": \"TX\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));",
+											"if ([200, 201].includes(pm.response.code)) {",
+											"    const etag = pm.response.headers.get('ETag');",
+											"    if (etag) pm.collectionVariables.set('providerEtag', etag);",
+											"}"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Deactivate Provider",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{practice-url}}/api/providers/{{providerId}}/deactivate",
+									"host": [
+										"{{practice-url}}"
+									],
+									"path": [
+										"api",
+										"providers",
+										"{{providerId}}",
+										"deactivate"
+									]
+								},
+								"description": "Role: PRACTICE_ADMIN. 204 on success, 422 if already inactive."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 204', () => pm.response.to.have.status(204));"
+										]
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "patient-service",
+			"description": "Patient service (default http://localhost:8102). Base URL variable: `url`.",
+			"item": [
+				{
+					"name": "Patients",
+					"description": "Patient records. Reads: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER. Register: FRONT_DESK, PRACTICE_ADMIN.",
+					"item": [
+						{
+							"name": "Post Patients",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{url}}/api/patients",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"patients"
+									]
+								},
+								"description": "Register a patient. Roles: FRONT_DESK, PRACTICE_ADMIN. `dateOfBirth` must be in the past. Saves `patientId`.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"firstName\": \"Abhinay\",\n  \"lastName\": \"Shrestha\",\n  \"dateOfBirth\": \"2021-01-30\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 201', () => pm.response.to.have.status(201));",
+											"if ([200, 201].includes(pm.response.code)) {",
+											"    pm.collectionVariables.set('patientId', pm.response.json().id);",
+											"}"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get patients",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{url}}/api/patients?page=0&size=20&sort=lastName,asc",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"patients"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "20"
+										},
+										{
+											"key": "sort",
+											"value": "lastName,asc"
+										}
+									]
+								},
+								"description": "Paged list, default 20 per page sorted by lastName. Roles: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Get Patient",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{url}}/api/patients/{{patientId}}",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"patients",
+										"{{patientId}}"
+									]
+								},
+								"description": "Roles: FRONT_DESK, BILLING, PRACTICE_ADMIN, PROVIDER."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));"
+										]
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Coverages",
+					"description": "Insurance coverage on a patient. Roles: FRONT_DESK, PRACTICE_ADMIN.",
+					"item": [
+						{
+							"name": "add coverage",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{url}}/api/patients/{{patientId}}/coverages",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"patients",
+										"{{patientId}}",
+										"coverages"
+									]
+								},
+								"description": "Add coverage to `patientId`. Saves `coverageId`.\n\n- `priority`: PRIMARY | SECONDARY | TERTIARY\n- `relationshipToSubscriber`: SELF | SPOUSE | CHILD | OTHER",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"payerId\": \"BRIGHTBITE\",\n  \"memberId\": \"BB-90551\",\n  \"priority\": \"SECONDARY\",\n  \"relationshipToSubscriber\": \"CHILD\",\n  \"subscriber\": {\n    \"firstName\": \"Sita\",\n    \"lastName\": \"Shrestha\",\n    \"dateOfBirth\": \"1990-07-22\"\n  },\n  \"effectiveFrom\": \"2026-01-01\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 201', () => pm.response.to.have.status(201));",
+											"if ([200, 201].includes(pm.response.code)) {",
+											"    pm.collectionVariables.set('coverageId', pm.response.json().id);",
+											"}"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "End Coverage",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "{{url}}/api/patients/{{patientId}}/coverages/{{coverageId}}/end",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"patients",
+										"{{patientId}}",
+										"coverages",
+										"{{coverageId}}",
+										"end"
+									]
+								},
+								"description": "End coverage `coverageId` on `patientId`.",
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"effectiveTo\": \"2026-12-31\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));"
+										]
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Session",
+					"description": "Token / tenant debugging.",
+					"item": [
+						{
+							"name": "Current Session",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{url}}/api/session",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"session"
+									]
+								},
+								"description": "Shows user id, username, practice id, roles and token expiry of the active user."
+							},
+							"response": [],
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"pm.test('status is 200', () => pm.response.to.have.status(200));"
+										]
+									}
+								}
+							]
+						},
+						{
+							"name": "Admin Check",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{url}}/api/session/admin-check",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"session",
+										"admin-check"
+									]
+								},
+								"description": "Role: PRACTICE_ADMIN. 403 for others."
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Auto login: gets/refreshes a Keycloak token for {{user}} (password = username in local realm).",
+					"if (pm.request.url.toString().includes('/protocol/openid-connect/token')) return;",
+					"const user = pm.collectionVariables.get('user') || 'admin1';",
+					"const fresh = pm.collectionVariables.get('accessToken')",
+					"    && pm.collectionVariables.get('accessTokenUser') === user",
+					"    && Date.now() < Number(pm.collectionVariables.get('accessTokenExpiry') || 0);",
+					"if (fresh) return;",
+					"pm.sendRequest({",
+					"    url: pm.variables.replaceIn('{{keycloak-url}}/realms/careflow/protocol/openid-connect/token'),",
+					"    method: 'POST',",
+					"    header: { 'Content-Type': 'application/x-www-form-urlencoded' },",
+					"    body: { mode: 'urlencoded', urlencoded: [",
+					"        { key: 'grant_type', value: 'password' },",
+					"        { key: 'client_id', value: 'careflow-postman' },",
+					"        { key: 'username', value: user },",
+					"        { key: 'password', value: user },",
+					"    ] },",
+					"}, (err, res) => {",
+					"    if (err || res.code !== 200) { console.error('Token request failed for', user, err || res.text()); return; }",
+					"    const t = res.json();",
+					"    pm.collectionVariables.set('accessToken', t.access_token);",
+					"    pm.collectionVariables.set('accessTokenUser', user);",
+					"    pm.collectionVariables.set('accessTokenExpiry', Date.now() + (t.expires_in - 15) * 1000);",
+					"});"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "practice-url",
+			"value": "http://localhost:8101"
+		},
+		{
+			"key": "url",
+			"value": "http://localhost:8102"
+		},
+		{
+			"key": "keycloak-url",
+			"value": "http://localhost:8180"
+		},
+		{
+			"key": "user",
+			"value": "admin1"
+		},
+		{
+			"key": "accessToken",
+			"value": ""
+		},
+		{
+			"key": "accessTokenUser",
+			"value": ""
+		},
+		{
+			"key": "accessTokenExpiry",
+			"value": "0"
+		},
+		{
+			"key": "practiceId",
+			"value": ""
+		},
+		{
+			"key": "locationId",
+			"value": "e2034848-8e60-49b9-8bc4-250f3bb6eb6d"
+		},
+		{
+			"key": "locationEtag",
+			"value": ""
+		},
+		{
+			"key": "providerId",
+			"value": ""
+		},
+		{
+			"key": "providerEtag",
+			"value": ""
+		},
+		{
+			"key": "patientId",
+			"value": "f33927bf-db3d-4707-941b-dd8e8b0b7b62"
+		},
+		{
+			"key": "coverageId",
+			"value": ""
+		}
+	]
+}
